@@ -1,7 +1,7 @@
 import Cabecera from './Cabecera';
 import IconoTecnologia from './IconoTecnologia';
 import CarruselTecnologias from './CarruselTecnologias';
-import Retrato from './Retrato';
+import Marca from './Marca';
 import { PERFIL } from '../data/perfil';
 import { HABILIDADES } from '../data/tecnologias';
 import { useRevelar } from '../hooks';
@@ -75,9 +75,12 @@ export default function SobreMi() {
           ))}
         </div>
 
-        {/* Ficha personal: el retrato manda y los datos caen debajo en celdas */}
+        {/* Ficha de contacto: la marca arriba, donde iba el retrato, y los datos en celdas */}
         <aside className="grid gap-1 self-start sm:grid-cols-2 lg:grid-cols-1">
-          <Retrato />
+          <div className="col-span-full grid place-items-center gap-4 border border-borde-fuerte bg-vidrio px-6 py-[clamp(2.5rem,6vw,4rem)] text-center">
+            <Marca forma="consola" tamano="clamp(1.6rem,5vw,2.1rem)" />
+            <p className="marbete">{t(PERFIL.cargo)}</p>
+          </div>
 
           {PERFIL.contacto.map(({ etiqueta, valor, href, ancho }, i) => (
             <Dato key={i} rotulo={t(etiqueta)} ancho={ancho}>

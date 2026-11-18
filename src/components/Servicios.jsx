@@ -31,8 +31,8 @@ export default function Servicios() {
   );
   const cuerpo = encodeURIComponent(
     t({
-      es: `Hola Angel:\n\nMe interesa el plan ${t(plan.nombre)} para mi proyecto.\n\nEsto es lo que necesito:\n`,
-      en: `Hi Angel,\n\nI'm interested in the ${t(plan.nombre)} plan for my project.\n\nHere's what I need:\n`,
+      es: `Hola:\n\nMe interesa el plan ${t(plan.nombre)} para mi proyecto.\n\nEsto es lo que necesito:\n`,
+      en: `Hi,\n\nI'm interested in the ${t(plan.nombre)} plan for my project.\n\nHere's what I need:\n`,
     }),
   );
 

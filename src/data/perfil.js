@@ -1,29 +1,10 @@
-// Los archivos de public/ se piden a través de BASE_URL: en Vercel la base es
-// "/" y en GitHub Pages "/Portafolio/", y una ruta absoluta fallaría allí.
-const publico = (archivo) => `${import.meta.env.BASE_URL}${archivo}`;
-
 /**
  * Todo texto visible va en los dos idiomas como { es, en }; el helper `t`
  * del contexto de idioma elige el que toca.
  */
 export const PERFIL = {
-  nombre: 'Angel Villorina',
-  cargo: { es: 'Desarrollador de Aplicaciones Web', en: 'Web Application Developer' },
-  /**
-   * Rotan en el retrato, una detrás de otra con su pausa. Si alguna todavía
-   * no está en public/, el componente la descarta y sigue con las demás.
-   *
-   * `encuadre` es el punto por el que se recorta al cuadrado. Las fotos de
-   * grupo llevan las caras en el tercio superior, así que centrarlas dejaría
-   * el recorte a la altura de las corbatas.
-   */
-  fotos: [
-    { src: publico('perfil-1.jpg'), encuadre: 'center 32%' },
-    { src: publico('perfil-2.jpg'), encuadre: 'center 22%' },
-    { src: publico('perfil-3.jpg'), encuadre: 'center 40%' },
-  ],
-  fotoRespaldo: publico('yo.jpg'),
-  gif: publico('Gabino-gif.gif'),
+  nombre: 'Arcan Software',
+  cargo: { es: 'Desarrollo de Aplicaciones Web', en: 'Web Application Development' },
 
   presentacion: [
     {

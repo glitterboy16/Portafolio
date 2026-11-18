@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Logo from './Logo';
+import Marca from './Marca';
 import BotonTema from './BotonTema';
 import Menu from './Menu';
 import Boton from './Boton';
@@ -39,9 +39,9 @@ export default function Navegacion({ secciones, activa, onIr, tema, alternar, on
           <button
             onClick={() => ir('portada')}
             className="shrink-0 transition-opacity duration-200 ease-suave hover:opacity-70"
-            aria-label="Angel Villorina"
+            aria-label="Arcan Software"
           >
-            <Logo tamano="clamp(1.05rem,2.6vw,1.3rem)" />
+            <Marca tamano="clamp(0.875rem,2.4vw,1.25rem)" apellidoDesde="sm" />
           </button>
 
           <nav aria-label={t({ es: 'Secciones', en: 'Sections' })} className="mx-auto hidden lg:block">
@@ -64,7 +64,9 @@ export default function Navegacion({ secciones, activa, onIr, tema, alternar, on
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <Boton onClick={() => ir('precios')} className="hidden sm:inline-flex">
-              {t({ es: 'Empezar proyecto', en: 'Start a project' })}
+              {/* En el móvil el rótulo corto: ARCAN es más ancho que el monograma y no cabía el Menú */}
+              <span className="sm:hidden">{t({ es: 'Empezar', en: 'Start' })}</span>
+              <span className="hidden sm:inline">{t({ es: 'Empezar proyecto', en: 'Start a project' })}</span>
             </Boton>
 
             {/* Idioma y tema, juntos: los dos conmutadores de la página */}

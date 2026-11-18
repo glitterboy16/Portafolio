@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import FondoFluido from './FondoFluido';
-import Logotipo from './Logotipo';
+import Marca from './Marca';
 import { REDES } from '../data/redes';
 import IconoRed from './IconoRed';
 import { useIdioma } from '../idioma';
@@ -79,7 +79,7 @@ export default function Pie({ onIr, secciones }) {
           >
             {t({ es: 'Volver arriba', en: 'Back to top' })} ↑
           </button>
-          <p>© {new Date().getFullYear()} Angel Villorina</p>
+          <p>© {new Date().getFullYear()} Arcan Software</p>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ export default function Pie({ onIr, secciones }) {
           <FondoFluido escala={3} />
         </div>
         <div className="relative flex h-full items-end justify-between gap-4 px-[clamp(0.875rem,2.5vw,2.5rem)] pb-[clamp(1rem,3vw,2rem)]">
-          <Logotipo tamano="clamp(1.6rem,4vw,2.4rem)" />
+          <Marca forma="etiqueta" tamano="clamp(1.6rem,4vw,2.4rem)" />
           <p className="text-right text-[clamp(0.75rem,1.8vw,0.875rem)] font-medium">
             {t({
               es: '⌜ Que se note lo bueno que ya haces. ⌟',
