@@ -11,8 +11,12 @@ export default function Portada({ onIr }) {
 
   return (
     <section className="relative flex min-h-dvh flex-col overflow-hidden">
-      {/* La tela sólo se retira del centro, en óvalo, para que el texto respire */}
-      <div className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_58%_42%_at_50%_40%,transparent_30%,black_78%)]">
+      {/* La tela sólo se retira del centro, en óvalo, para que el texto respire.
+          Mide como mínimo el alto grande de pantalla (lvh): en el móvil, la
+          barra del navegador entra y sale al hacer scroll y cambia el alto de
+          la portada, pero el fondo ya tiene desde el principio el alto que
+          tendrá sin barra, así que no se redimensiona ni salta. */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[max(100%,100lvh)] [mask-image:radial-gradient(ellipse_58%_42%_at_50%_40%,transparent_30%,black_78%)]">
         <FondoFluido escala={3} />
       </div>
 

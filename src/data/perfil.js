@@ -22,21 +22,11 @@ export const PERFIL = {
       etiqueta: { es: 'Email', en: 'Email' },
       valor: 'villorinaangelandres@gmail.com',
       href: 'mailto:villorinaangelandres@gmail.com',
-      // El más largo: en rejilla horizontal ocupa toda la fila para no partirse
-      ancho: true,
     },
     {
       etiqueta: { es: 'Teléfono', en: 'Phone' },
       valor: '+34 641 565 926',
       href: 'tel:+34641565926',
-    },
-    {
-      etiqueta: { es: 'Cumpleaños', en: 'Birthday' },
-      valor: { es: '16 de septiembre, 2003', en: 'September 16, 2003' },
-    },
-    {
-      etiqueta: { es: 'Ubicación', en: 'Location' },
-      valor: { es: 'Mérida, España', en: 'Mérida, Spain' },
     },
   ],
 

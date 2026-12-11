@@ -165,6 +165,7 @@ export default function FondoFluido({
     let intentado = false;
     let espera = 0;
     let anuladoTodo = false;
+    const caja = lienzo.parentElement;
     const vigia = new IntersectionObserver(
       ([entrada]) => {
         visible = entrada.isIntersecting;
@@ -181,7 +182,7 @@ export default function FondoFluido({
       },
       { rootMargin: '200px' },
     );
-    vigia.observe(lienzo);
+    vigia.observe(caja);
 
     return () => {
       anuladoTodo = true;
@@ -193,6 +194,10 @@ export default function FondoFluido({
     function iniciar() {
       const gl = lienzo.getContext('webgl', { alpha: true, antialias: false, depth: false });
       if (!gl) return null;
+      return montar(gl);
+    }
+
+    function montar(gl) {
 
       const vs = compilar(gl, gl.VERTEX_SHADER, VERTICE);
       const fs = compilar(gl, gl.FRAGMENT_SHADER, FRAGMENTO);
@@ -230,7 +235,7 @@ export default function FondoFluido({
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1f(uEscala, escala);
+      gl.uniform1f(uEscala, 1); // cada píxel del lienzo ya es un punto
       gl.uniform1f(uContraste, contraste);
       gl.uniform1i(uHayImagen, 0);
 
@@ -266,21 +271,44 @@ export default function FondoFluido({
         gl.uniform3fv(uTinta, c);
       };
 
+      // Un píxel del lienzo por cada punto de la trama, y el navegador lo
+      // amplía sin suavizar (image-rendering: pixelated) a un número ENTERO de
+      // píxeles físicos. Antes el lienzo iba a 1x y el móvil lo estiraba x3
+      // suavizando: al desplazarse por fracciones de píxel, los bordes
+      // difuminados se remuestreaban en cada cuadro y la trama titilaba.
+      //
+      // La altura sólo crece mientras no cambie el ancho. En el móvil la barra
+      // del navegador aparece y desaparece al hacer scroll y cambia el alto de
+      // la portada; si el lienzo siguiera ese alto, cada cambio lo borraría y
+      // estiraría el campo entero, y todos los puntos saltarían a la vez. Lo
+      // que sobra por abajo lo recorta el contenedor.
+      let ultimo = 0;
+      let anchoPrevio = 0;
       const medir = () => {
-        const caja = lienzo.getBoundingClientRect();
-        // Se limita a 1x: la trama ya es gruesa y el doble de píxeles no se nota
-        const w = Math.max(1, Math.round(caja.width));
-        const h = Math.max(1, Math.round(caja.height));
-        if (lienzo.width !== w || lienzo.height !== h) {
-          lienzo.width = w;
-          lienzo.height = h;
+        const dpr = window.devicePixelRatio || 1;
+        const lado = Math.max(1, Math.round(escala * dpr)); // px físicos por punto
+        const rect = caja.getBoundingClientRect();
+        const columnas = Math.max(1, Math.ceil((rect.width * dpr) / lado));
+        let filas = Math.max(1, Math.ceil((rect.height * dpr) / lado));
+        if (columnas === anchoPrevio) filas = Math.max(filas, lienzo.height);
+        anchoPrevio = columnas;
+
+        if (lienzo.width !== columnas || lienzo.height !== filas) {
+          lienzo.width = columnas;
+          lienzo.height = filas;
+          lienzo.style.width = `${(columnas * lado) / dpr}px`;
+          lienzo.style.height = `${(filas * lado) / dpr}px`;
+          gl.viewport(0, 0, columnas, filas);
+          gl.useProgram(programa);
+          gl.uniform2f(uResolucion, columnas, filas);
+          // Cambiar el tamaño vacía el lienzo: se repinta en el acto, si no
+          // ese cuadro sale en blanco (el parpadeo que se veía al deslizar).
+          pintar(ultimo);
         }
-        gl.viewport(0, 0, w, h);
-        gl.useProgram(programa);
-        gl.uniform2f(uResolucion, w, h);
       };
 
       const pintar = (ms) => {
+        ultimo = ms;
         gl.useProgram(programa);
         gl.uniform1f(uTiempo, ms * 0.00006);
         if (textura) {
@@ -305,14 +333,28 @@ export default function FondoFluido({
 
       aplicarTinta();
       medir();
-      if (quieto) pintar(0);
-      else cuadro = requestAnimationFrame(bucle);
+      pintar(quieto ? 0 : performance.now());
+      if (!quieto) cuadro = requestAnimationFrame(bucle);
 
-      const observador = new ResizeObserver(() => {
-        medir();
-        if (quieto) pintar(0);
-      });
-      observador.observe(lienzo);
+      const observador = new ResizeObserver(medir);
+      observador.observe(caja);
+      // El zoom cambia la densidad de píxeles sin cambiar el tamaño en CSS
+      window.addEventListener('resize', medir);
+
+      // Si el sistema le quita la GPU a la página (pasa en móviles al volver
+      // de otra app), el contexto se pierde y el lienzo se queda en blanco.
+      // Se avisa de que queremos recuperarlo y, cuando vuelve, se monta otra vez.
+      const alPerder = (e) => {
+        e.preventDefault();
+        cancelAnimationFrame(cuadro);
+        cuadro = 0;
+      };
+      const alRecuperar = () => {
+        limpiar();
+        destruir = montar(gl);
+      };
+      lienzo.addEventListener('webglcontextlost', alPerder);
+      lienzo.addEventListener('webglcontextrestored', alRecuperar);
 
       const vigilante = new MutationObserver(() => {
         aplicarTinta();
@@ -323,17 +365,23 @@ export default function FondoFluido({
         attributeFilter: ['data-theme'],
       });
 
-      return () => {
+      function limpiar() {
         anulado = true;
         cancelAnimationFrame(cuadro);
         observador.disconnect();
         vigilante.disconnect();
+        window.removeEventListener('resize', medir);
+        lienzo.removeEventListener('webglcontextlost', alPerder);
+        lienzo.removeEventListener('webglcontextrestored', alRecuperar);
+        if (gl.isContextLost()) return;
         if (textura) gl.deleteTexture(textura);
         gl.deleteProgram(programa);
         gl.deleteShader(vs);
         gl.deleteShader(fs);
         gl.deleteBuffer(buffer);
-      };
+      }
+
+      return limpiar;
     }
   }, [escala, imagen, contraste]);
 
@@ -341,7 +389,7 @@ export default function FondoFluido({
     <canvas
       ref={refLienzo}
       aria-hidden="true"
-      className={`pointer-events-none size-full opacity-70 ${className}`}
+      className={`pointer-events-none absolute left-0 top-0 size-full opacity-70 [image-rendering:pixelated] ${className}`}
     />
   );
 }

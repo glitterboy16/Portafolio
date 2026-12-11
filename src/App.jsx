@@ -66,7 +66,11 @@ export default function App() {
           <>
             <Brecha />
 
-            <div className="mx-auto w-full max-w-[1240px] px-[clamp(0.875rem,2.5vw,2.5rem)]">
+            {/* En el móvil los proyectos van primero, justo después de la
+                portada: es lo que más vende y antes quedaba a cuatro pantallas
+                de distancia. En el orden del documento (y en escritorio)
+                sigue Sobre mí delante. */}
+            <div className="mx-auto w-full max-w-[1240px] px-[clamp(0.875rem,2.5vw,2.5rem)] max-sm:flex max-sm:flex-col max-sm:[&>#proyectos]:order-first">
               <SobreMi />
               <Proyectos />
               <Servicios />
