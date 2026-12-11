@@ -1,8 +1,9 @@
 /**
  * Planes de servicio.
  *
- * `desde` y `hasta` son dólares. El signo "+" del plan premium se marca con
- * `abierto`, para no meter el símbolo dentro del número.
+ * `desde` y `hasta` son euros, sin formato: Servicios.jsx les pone el
+ * separador y el símbolo según el idioma. El signo "+" del plan premium se
+ * marca con `abierto`, para no meter el símbolo dentro del número.
  */
 export const PLANES = [
   {
@@ -12,8 +13,8 @@ export const PLANES = [
       es: 'Una web sencilla para estar presente en internet cuanto antes.',
       en: 'A simple website to get online as soon as possible.',
     },
-    desde: 50,
-    hasta: 150,
+    desde: 400,
+    hasta: 800,
     entrega: { es: '3 — 5 días', en: '3 — 5 days' },
     incluye: [
       { es: 'Diseño sencillo sobre plantilla', en: 'Simple template-based design' },
@@ -30,8 +31,8 @@ export const PLANES = [
       es: 'Diseño hecho a medida para un negocio que ya sabe lo que quiere.',
       en: 'Custom design for a business that knows what it wants.',
     },
-    desde: 150,
-    hasta: 400,
+    desde: 800,
+    hasta: 1400,
     entrega: { es: '1 — 2 semanas', en: '1 — 2 weeks' },
     recomendado: true,
     incluye: [
@@ -50,8 +51,8 @@ export const PLANES = [
       es: 'Pensada para convertir visitas en clientes, no solo para verse bien.',
       en: 'Built to turn visits into customers, not just to look good.',
     },
-    desde: 400,
-    hasta: 800,
+    desde: 1500,
+    hasta: 2000,
     abierto: true,
     entrega: { es: '2 — 4 semanas', en: '2 — 4 weeks' },
     incluye: [
@@ -66,6 +67,6 @@ export const PLANES = [
 ];
 
 export const NOTA_PRECIOS = {
-  es: 'Precios orientativos en dólares. El presupuesto final depende del alcance: te lo confirmo por escrito antes de empezar y no se paga nada hasta entonces.',
-  en: 'Guide prices in US dollars. The final quote depends on scope: I confirm it in writing before starting, and nothing is paid until then.',
+  es: 'Precios orientativos en euros. El presupuesto final depende del alcance: te lo confirmo por escrito antes de empezar y no se paga nada hasta entonces.',
+  en: 'Guide prices in euros. The final quote depends on scope: I confirm it in writing before starting, and nothing is paid until then.',
 };

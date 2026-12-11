@@ -72,15 +72,22 @@ export const PERFIL = {
     {
       titulo: { es: 'Desarrollo de páginas y aplicaciones web', en: 'Websites and web applications' },
       descripcion: {
-        es: 'Sitios y aplicaciones a medida con React, Tailwind y JavaScript, del diseño al despliegue, para cualquier sector.',
-        en: 'Custom sites and applications with React, Tailwind and JavaScript, from design to deployment, for any sector.',
+        es: 'Sitios y aplicaciones a medida con React, Next.js y Tailwind, del diseño al despliegue, para cualquier sector.',
+        en: 'Custom sites and applications with React, Next.js and Tailwind, from design to deployment, for any sector.',
+      },
+    },
+    {
+      titulo: { es: 'Webs con animación y personalidad', en: 'Websites with motion and personality' },
+      descripcion: {
+        es: 'Animaciones de scroll hechas a mano, identidad propia y una experiencia que se recuerda, fluida en móvil y en escritorio.',
+        en: 'Hand-built scroll animations, a distinct identity and an experience people remember, smooth on mobile and desktop.',
       },
     },
     {
       titulo: { es: 'Automatizaciones', en: 'Automations' },
       descripcion: {
-        es: 'Tareas repetitivas resueltas con n8n, Python e inteligencia artificial: avisos, informes, respuestas y datos que se mueven solos.',
-        en: 'Repetitive work solved with n8n, Python and AI: alerts, reports, replies and data that moves on its own.',
+        es: 'Tareas repetitivas resueltas con n8n, Python e inteligencia artificial: productos que se suben solos, avisos, informes y datos que se mueven sin nadie detrás.',
+        en: 'Repetitive work solved with n8n, Python and AI: products that upload themselves, alerts, reports and data that moves with no one behind it.',
       },
     },
     {
@@ -88,6 +95,34 @@ export const PERFIL = {
       descripcion: {
         es: 'Catálogo o carta con QR, multiidioma y edición desde el móvil, sin cuotas de plataformas externas.',
         en: 'QR catalogue or menu, multilingual and editable from a phone, with no third-party platform fees.',
+      },
+    },
+    {
+      titulo: { es: 'Reservas y citas', en: 'Bookings and appointments' },
+      descripcion: {
+        es: 'Agenda online para tus clientes, con confirmaciones y recordatorios automáticos por WhatsApp.',
+        en: 'An online calendar for your customers, with automatic WhatsApp confirmations and reminders.',
+      },
+    },
+    {
+      titulo: { es: 'Tiendas online y SEO', en: 'Online shops and SEO' },
+      descripcion: {
+        es: 'Catálogos ordenados, fichas de producto que posicionan y auditorías para que Google encuentre lo que vendes.',
+        en: 'Tidy catalogues, product pages that rank and audits so Google can find what you sell.',
+      },
+    },
+    {
+      titulo: { es: 'Cartas impresas y material QR', en: 'Printed menus and QR materials' },
+      descripcion: {
+        es: 'Cartas, manteles y menús de temporada listos para imprenta, y QR para la carta o para pedir reseñas en Google.',
+        en: 'Menus, placemats and seasonal menus ready for print, plus QR codes for the menu or for collecting Google reviews.',
+      },
+    },
+    {
+      titulo: { es: 'Dominio, hosting y mantenimiento', en: 'Domain, hosting and maintenance' },
+      descripcion: {
+        es: 'Me encargo del dominio, la publicación y los cambios después del lanzamiento, para que tú solo te ocupes del negocio.',
+        en: 'I handle the domain, publishing and changes after launch, so you only have to focus on the business.',
       },
     },
   ],

@@ -16,6 +16,22 @@
  */
 export const PROYECTOS = [
   {
+    id: 'sixth-street-burgers',
+    nombre: 'Sixth Street Burgers',
+    categoria: { es: 'Web premium', en: 'Premium website' },
+    resumen: {
+      es: 'Web para una hamburguesería de smash burgers en Puerto del Carmen, Lanzarote, con alma de diner americano de noche. Al hacer scroll, la hamburguesa se abre capa a capa y cada sección entra con su propio ritmo, su tipografía y su gráfica.',
+      en: 'Website for a smash burger joint in Puerto del Carmen, Lanzarote, with the soul of a late-night American diner. As you scroll, the burger opens up layer by layer and every section arrives with its own rhythm, type and graphics.',
+    },
+    aportacion: {
+      es: 'Diseño y desarrollo íntegro. La animación de scroll es código propio, fotograma a fotograma y sin librerías, igual de fluida en móvil que en escritorio. Cinco idiomas, carta completa, mapa interactivo y edición de la carta sin tocar código.',
+      en: 'End-to-end design and development. The scroll animation is hand-built, frame by frame and with no libraries, just as smooth on mobile as on desktop. Five languages, the full menu, an interactive map and menu editing with no code.',
+    },
+    stack: ['nextjs', 'typescript', 'tailwind', 'supabase'],
+    web: 'https://www.sixth-street-burgers.com',
+    anio: '2026',
+  },
+  {
     id: 'el-bocadito',
     nombre: 'El Bocadito',
     categoria: { es: 'Producto en producción', en: 'Live product' },
@@ -29,6 +45,38 @@ export const PROYECTOS = [
     },
     stack: ['react', 'tailwind', 'vite', 'supabase'],
     web: 'https://elbocadito.net',
+    anio: '2026',
+  },
+  {
+    id: 'casa-tere',
+    nombre: 'Casa Tere',
+    categoria: { es: 'Web y carta digital', en: 'Website & digital menu' },
+    resumen: {
+      es: 'Web y carta digital por QR para Casa Tere, restaurante de pescado fresco y brasa a pie de playa en Playa Honda, Lanzarote. Indica en directo si está abierto, y el restaurante la edita entera desde el móvil.',
+      en: 'Website and QR digital menu for Casa Tere, a beachfront restaurant serving fresh fish and grilled dishes in Playa Honda, Lanzarote. It shows live whether it’s open, and the restaurant edits all of it from a phone.',
+    },
+    aportacion: {
+      es: 'Diseño propio a partir del logo: carta editorial por capítulos con alérgenos y bodega, cinco idiomas con traducción automática, exportación a PDF y QR para las mesas.',
+      en: 'An original design built from the logo: an editorial menu in chapters with allergens and a wine list, five languages with automatic translation, PDF export and table QR codes.',
+    },
+    stack: ['react', 'vite', 'supabase'],
+    web: 'https://www.casatere.net',
+    anio: '2026',
+  },
+  {
+    id: 'joyeria-mapy',
+    nombre: 'Joyería Mapy',
+    categoria: { es: 'Automatización', en: 'Automation' },
+    resumen: {
+      es: 'Automatización de la tienda online de Joyería Mapy, joyería desde 1970: los relojes de cada proveedor entran solos en el catálogo, con fotos, ficha técnica, precio y SEO, en lugar de subirse a mano uno a uno.',
+      en: 'Automation for the online shop of Joyería Mapy, a jeweller since 1970: watches from each supplier land in the catalogue on their own, with photos, specs, price and SEO, instead of being uploaded by hand one by one.',
+    },
+    aportacion: {
+      es: 'Una tubería que cada noche revisa ocho marcas (Citizen, Seiko, Oris, Bulova…), unifica sus datos y los publica en la tienda con controles de calidad. Sumar un proveedor nuevo cuesta un adaptador pequeño, no un proyecto.',
+      en: 'A pipeline that checks eight brands every night (Citizen, Seiko, Oris, Bulova…), unifies their data and publishes it to the shop with quality checks. Adding a new supplier takes a small adapter, not a whole project.',
+    },
+    stack: ['python', 'githubactions'],
+    web: 'https://joyeriamapy.com/es/',
     anio: '2026',
   },
   {

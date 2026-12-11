@@ -8,3 +8,5 @@ dist
 # Capturas de verificación
 *.png
 !public/**/*.png
+.vercel
+.env*

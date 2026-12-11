@@ -24,7 +24,8 @@ export default function Servicios() {
   const [activo, setActivo] = useState(PLANES[1].id);
   const plan = PLANES.find((p) => p.id === activo);
   const foco = useFoco();
-  const { t } = useIdioma();
+  const { t, idioma } = useIdioma();
+  const cifra = (n) => n.toLocaleString(idioma === 'en' ? 'en-IE' : 'es-ES');
 
   const asunto = encodeURIComponent(
     t({ es: `Presupuesto — plan ${t(plan.nombre)}`, en: `Quote — ${t(plan.nombre)} plan` }),
@@ -89,15 +90,19 @@ export default function Servicios() {
         <div key={plan.id} className="animate-aparecer">
           <p className="mb-4 text-sm text-texto-2">{t(plan.resumen)}</p>
 
+          {/* En español el euro va detrás y una sola vez para todo el rango
+              ("800 — 1400 €"); en inglés, delante de cada cifra ("€800 — €1,400"). */}
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
             <span className="text-[clamp(2.5rem,8vw,3.5rem)] font-bold leading-none tracking-[-0.04em]">
-              ${plan.desde}
+              {idioma === 'en' && '€'}
+              {cifra(plan.desde)}
             </span>
             <span className="text-[clamp(1.1rem,3vw,1.5rem)] font-medium text-texto-3">
-              — ${plan.hasta}
+              — {idioma === 'en' && '€'}
+              {cifra(plan.hasta)}
               {plan.abierto && '+'}
+              {idioma !== 'en' && ' €'}
             </span>
-            <span className="text-sm text-texto-3">USD</span>
           </div>
           <p className="marbete mb-6">
             {t({ es: 'Entrega estimada', en: 'Estimated delivery' })} {t(plan.entrega)}

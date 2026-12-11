@@ -7,7 +7,7 @@ const ANCHO_VIRTUAL = 1280;
  * Vista en vivo de la web del proyecto.
  *
  * El iframe sólo se monta cuando la tarjeta entra en pantalla, así la página no
- * carga tres sitios externos de golpe. Se renderiza a 1280px y se escala para
+ * carga todos los sitios externos de golpe. Se renderiza a 1280px y se escala para
  * que la maqueta se vea como en escritorio, no como en móvil.
  */
 export default function VistaPrevia({ url, nombre, proporcion = 16 / 10 }) {

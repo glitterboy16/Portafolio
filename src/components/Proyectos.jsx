@@ -10,7 +10,7 @@ export default function Proyectos() {
     <section id="proyectos" className="scroll-mt-24 py-[clamp(3rem,6vw,5rem)]">
       <Cabecera
         sobretitulo={t({ es: 'Trabajo seleccionado', en: 'Selected work' })}
-        titulo={t({ es: 'Webs que ya están funcionando.', en: 'Websites already up and running.' })}
+        titulo={t({ es: 'Webs y servicios web.', en: 'Websites and web services.' })}
       />
 
       {PROYECTOS.length === 0 ? (

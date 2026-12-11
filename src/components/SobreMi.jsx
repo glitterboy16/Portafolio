@@ -105,7 +105,9 @@ export default function SobreMi() {
           <CarruselTecnologias claves={HABILIDADES} />
         </div>
 
-        <ul className="hidden grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1 sm:grid">
+        {/* Columnas fijas que dividen a las 20 tecnologías (4, 5 y 10) para
+            que ninguna fila quede a medias. Si cambia el número, revisarlas. */}
+        <ul className="hidden grid-cols-4 gap-1 sm:grid md:grid-cols-5 xl:grid-cols-10">
           {HABILIDADES.map((clave) => (
             <li key={clave}>
               <IconoTecnologia clave={clave} tamano={38} conEtiqueta celda />
