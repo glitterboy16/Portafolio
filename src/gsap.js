@@ -2,9 +2,9 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
-import { Flip } from 'gsap/Flip';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip);
+// Flip no se usa: fuera del registro, fuera del paquete (~15 KB).
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
 /**
  * Curvas propias. `salida` arranca de golpe y frena largo, que es lo que da
@@ -18,4 +18,4 @@ CustomEase.create('vaiven', '0.65, 0, 0.35, 1');
 export const quieto = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export { gsap, ScrollTrigger, SplitText, CustomEase, Flip };
+export { gsap, ScrollTrigger, SplitText, CustomEase };

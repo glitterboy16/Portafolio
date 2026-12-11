@@ -9,6 +9,9 @@
  *   aportacion  qué puso Angel de su parte
  *   stack       claves de tecnologias.js
  *   web         URL en producción (opcional)
+ *   video       grabación en bucle que sustituye al iframe en la vista previa
+ *               (opcional; para webs cuya gracia es la animación de scroll)
+ *   poster      primer fotograma del vídeo, en webp
  *   codigo      URL del repositorio (opcional)
  *   anio        año o rango
  *
@@ -29,6 +32,10 @@ export const PROYECTOS = [
     },
     stack: ['nextjs', 'typescript', 'tailwind', 'supabase'],
     web: 'https://www.sixth-street-burgers.com',
+    // La hamburguesa se abre al hacer scroll y un iframe no se puede
+    // desplazar desde fuera: va grabada de la web real (1280×800, 5,7 s).
+    video: `${import.meta.env.BASE_URL}previews/sixth-street.mp4`,
+    poster: `${import.meta.env.BASE_URL}previews/sixth-street.webp`,
     anio: '2026',
   },
   {

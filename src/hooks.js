@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, SplitText, quieto } from './gsap';
 
 const CLAVE_TEMA = 'tema';
+
+/**
+ * Un solo recálculo de ScrollTrigger para toda la página. Cada bloque que se
+ * revela pedía el suyo a los 400 ms y, con seis proyectos, la página entera
+ * se volvía a medir una decena de veces seguidas: era casi un segundo de
+ * bloqueo en un móvil. Ahora las peticiones se juntan en una.
+ */
+let refrescoPendiente = 0;
+function pedirRefresco(ms = 400) {
+  clearTimeout(refrescoPendiente);
+  refrescoPendiente = setTimeout(() => ScrollTrigger.refresh(), ms);
+}
 
 /**
  * Tema claro/oscuro. Arranca con lo que el usuario haya elegido antes; si no
@@ -102,11 +114,15 @@ export function useScrollSuave() {
 
 /**
  * Marca qué sección ocupa la pantalla, para que la barra sepa dónde estamos.
+ * `montadas` avisa de cuándo llegan las secciones, que se montan después de
+ * la portada: hasta entonces no hay nada que medir.
  */
-export function useSeccionVisible(ids) {
+export function useSeccionVisible(ids, montadas = true) {
   const [activa, setActiva] = useState('portada');
 
-  useLayoutEffect(() => {
+  // Medir las secciones obliga a calcular el diseño de toda la página; como
+  // esto no pinta nada, se hace después del primer pintado.
+  useEffect(() => {
     const disparadores = ids.map((id) => {
       const nodo = document.getElementById(id);
       if (!nodo) return null;
@@ -129,7 +145,7 @@ export function useSeccionVisible(ids) {
       disparadores.forEach((d) => d?.kill());
       arriba.kill();
     };
-  }, [ids]);
+  }, [ids, montadas]);
 
   return activa;
 }
@@ -137,11 +153,15 @@ export function useSeccionVisible(ids) {
 /**
  * Revela un titular palabra a palabra desde detrás de una máscara. SplitText
  * parte el texto y deja el original accesible para lectores de pantalla.
+ *
+ * Va en useEffect, no en useLayoutEffect: los titulares están todos por
+ * debajo de la portada, así que partirlos puede esperar a que la primera
+ * pantalla ya esté pintada en lugar de retrasarla.
  */
 export function useTitularRevelado(dependencia) {
   const ref = useRef(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const nodo = ref.current;
     if (!nodo || quieto()) return;
 
@@ -197,7 +217,11 @@ export function useFoco() {
 export function useRevelar({ retraso = 0 } = {}) {
   const ref = useRef(null);
 
-  useLayoutEffect(() => {
+  // Va después del primer pintado para no retrasarlo: preparar estos bloques
+  // obligaba a calcular la página entera antes de enseñar nada. Para que no
+  // se vean un instante y luego desaparezcan, quien usa el hook marca su nodo
+  // con `data-revelar`, que lo deja oculto por CSS desde el principio.
+  useEffect(() => {
     const nodo = ref.current;
     if (!nodo) return;
     if (quieto()) {
@@ -227,13 +251,12 @@ export function useRevelar({ retraso = 0 } = {}) {
 
     // Los iframes de las vistas previas cambian la altura al cargar; sin este
     // recálculo, ScrollTrigger sigue trabajando con las medidas de antes.
-    const recalcular = () => ScrollTrigger.refresh();
+    const recalcular = () => pedirRefresco();
     const marcos = nodo.querySelectorAll('iframe');
     marcos.forEach((m) => m.addEventListener('load', recalcular));
-    const id = setTimeout(recalcular, 400);
+    recalcular();
 
     return () => {
-      clearTimeout(id);
       marcos.forEach((m) => m.removeEventListener('load', recalcular));
       contexto.revert();
     };

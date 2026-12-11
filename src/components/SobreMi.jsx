@@ -29,7 +29,7 @@ export default function SobreMi() {
         titulo={t({ es: 'Desarrollador freelance.', en: 'Freelance developer.' })}
       />
 
-      <div ref={bloque} className="grid gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div ref={bloque} data-revelar className="grid gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
           <div className="max-w-[58ch] text-[clamp(1rem,1.8vw,1.15rem)] text-texto-2">
             {PERFIL.presentacion.map((parrafo, i) => (
@@ -96,7 +96,7 @@ export default function SobreMi() {
         </aside>
       </div>
 
-      <div ref={rejilla} className="mt-[clamp(2.5rem,5vw,4rem)]">
+      <div ref={rejilla} data-revelar className="mt-[clamp(2.5rem,5vw,4rem)]">
         <p className="marbete mb-3">{t({ es: 'Con lo que trabajo', en: 'What I work with' })}</p>
 
         {/* En pantallas estrechas la rejilla alargaba muchísimo la página, así

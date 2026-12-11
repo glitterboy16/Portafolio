@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, quieto } from '../gsap';
 import { useIdioma } from '../idioma';
 
@@ -35,7 +35,10 @@ export default function Brecha() {
   const { idioma, t } = useIdioma();
   const textos = TEXTOS[idioma];
 
-  useLayoutEffect(() => {
+  // useEffect y no useLayoutEffect: preparar esta línea de tiempo letra a
+  // letra costaba más de un segundo de bloqueo en un móvil, y la sección está
+  // por debajo de la portada. Que espere a que la primera pantalla se pinte.
+  useEffect(() => {
     const nodo = raiz.current;
     if (!nodo) return;
 

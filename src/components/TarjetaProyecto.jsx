@@ -9,13 +9,13 @@ import { useIdioma } from '../idioma';
  * qué puso Angel de su parte, que es lo que a un cliente le dice algo.
  */
 export default function TarjetaProyecto({ proyecto, indice }) {
-  const { nombre, categoria, resumen, aportacion, stack, web, codigo, anio } = proyecto;
+  const { nombre, categoria, resumen, aportacion, stack, web, codigo, anio, video, poster } = proyecto;
   const foco = useFoco();
   const ref = useRevelar({ retraso: indice * 0.09 });
   const { t } = useIdioma();
 
   return (
-    <li ref={ref}>
+    <li ref={ref} data-revelar>
       <div
         {...foco}
         className="vidrio foco group flex h-full flex-col rounded-[clamp(1rem,2vw,1.5rem)] p-[clamp(1.1rem,2.5vw,1.5rem)] transition-transform duration-500 ease-suave hover:-translate-y-1.5"
@@ -28,7 +28,7 @@ export default function TarjetaProyecto({ proyecto, indice }) {
             aria-label={t({ es: `Abrir ${nombre} en una pestaña nueva`, en: `Open ${nombre} in a new tab` })}
             className="mb-5 block"
           >
-            <VistaPrevia url={web} nombre={nombre} />
+            <VistaPrevia url={web} nombre={nombre} video={video} poster={poster} />
           </a>
         )}
 

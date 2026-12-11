@@ -1,16 +1,17 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TECNOLOGIAS } from '../data/tecnologias';
 
 /**
- * Los SVG de devicon declaran sus degradados con identificadores cortos ("a",
- * "b"). Si la misma página inserta dos iconos con el mismo identificador, el
- * navegador resuelve todas las referencias contra el primero. Se les añade un
- * sufijo propio por instancia.
+ * Los SVG de devicon se pintan como imagen y no metidos en el DOM. Antes iban
+ * en línea: cada icono aportaba su docena de trazados y degradados, y con el
+ * carrusel duplicado eran más de 600 elementos que el navegador tenía que
+ * calcular al cargar. Como imagen cada uno es un solo elemento, y de paso sus
+ * degradados ya no chocan entre sí por compartir identificador.
  */
-function aislarIds(svg, sufijo) {
-  return svg
-    .replace(/id="([^"]+)"/g, `id="$1-${sufijo}"`)
-    .replace(/url\(#([^)]+)\)/g, `url(#$1-${sufijo})`);
+const URIS = new Map();
+function uriDe(svg) {
+  if (!URIS.has(svg)) URIS.set(svg, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  return URIS.get(svg);
 }
 
 /**
@@ -19,15 +20,9 @@ function aislarIds(svg, sufijo) {
  */
 export default function IconoTecnologia({ clave, tamano = 22, conEtiqueta = false, celda = false }) {
   const tecnologia = TECNOLOGIAS[clave];
-  const idBase = useId().replace(/:/g, '');
   const [sobre, setSobre] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const contenedor = useRef(null);
-
-  const svgAislado = useMemo(
-    () => (tecnologia?.svg ? aislarIds(tecnologia.svg, idBase) : null),
-    [tecnologia, idBase],
-  );
 
   useEffect(() => {
     if (!abierto) return;
@@ -45,31 +40,24 @@ export default function IconoTecnologia({ clave, tamano = 22, conEtiqueta = fals
 
   if (!tecnologia) return null;
 
-  const { nombre, path, color, imagen, sigla } = tecnologia;
+  const { nombre, svg, path, color, imagen, sigla } = tecnologia;
   const activo = sobre || abierto;
 
   const comun = `shrink-0 transition-transform duration-300 ease-suave ${activo ? 'scale-110' : ''}`;
 
   let icono;
-  if (svgAislado) {
-    // devicon: el SVG trae sus colores puestos
-    icono = (
-      <span
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: svgAislado }}
-        style={{ width: tamano, height: tamano }}
-        className={`inline-flex [&>svg]:size-full ${comun}`}
-      />
-    );
-  } else if (imagen) {
-    // Marca que sólo existe como imagen (Antigravity)
+  if (svg || imagen) {
+    // devicon (el SVG trae sus colores puestos) o una marca que sólo existe
+    // como imagen, como Antigravity
     icono = (
       <img
-        src={imagen}
+        src={svg ? uriDe(svg) : imagen}
         alt=""
         width={tamano}
         height={tamano}
-        loading="lazy"
+        // Los de devicon van dentro del propio código: no hay nada que aplazar
+        loading={svg ? undefined : 'lazy'}
+        decoding="async"
         style={{ width: tamano, height: tamano }}
         className={`object-contain ${comun}`}
       />

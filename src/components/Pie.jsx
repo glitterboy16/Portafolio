@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import FondoFluido from './FondoFluido';
 import Marca from './Marca';
 import { REDES } from '../data/redes';
@@ -13,20 +13,25 @@ function useReloj(idioma) {
     return () => clearInterval(id);
   }, []);
 
-  const region = idioma === 'es' ? 'es-ES' : 'en-GB';
-  const formato = new Intl.DateTimeFormat(region, {
-    timeZone: 'Europe/Madrid',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-  const fecha = new Intl.DateTimeFormat(region, {
-    timeZone: 'Europe/Madrid',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  // Los formateadores se crean una vez por idioma, no en cada tic del reloj
+  const { formato, fecha } = useMemo(() => {
+    const region = idioma === 'es' ? 'es-ES' : 'en-GB';
+    return {
+      formato: new Intl.DateTimeFormat(region, {
+        timeZone: 'Europe/Madrid',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
+      fecha: new Intl.DateTimeFormat(region, {
+        timeZone: 'Europe/Madrid',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+    };
+  }, [idioma]);
 
   return { hora: formato.format(ahora), fecha: fecha.format(ahora) };
 }

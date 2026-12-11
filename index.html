@@ -13,12 +13,9 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a22'/%3E%3Cpath transform='translate(11.2 48.9) scale(0.55)' fill='%23c0a8f0' d='M51.3125 -61.296875L75.734375 0L51.3125 0L37.5625 -38.09375L31 -20.40625L42.296875 -20.40625L49.640625 0L-0.171875 0L23.8125 -61.296875Z'/%3E%3C/svg%3E"
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap"
-    />
+    <!-- Fuentes servidas desde el propio dominio (las @font-face están en
+         index.css). Se adelanta sólo Geist, la del texto de la primera pantalla. -->
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Fija el tema antes del primer pintado para que no haya destello blanco.
       (() => {

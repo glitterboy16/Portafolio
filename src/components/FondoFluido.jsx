@@ -156,143 +156,185 @@ export default function FondoFluido({
     const lienzo = refLienzo.current;
     if (!lienzo) return;
 
-    const gl = lienzo.getContext('webgl', { alpha: true, antialias: false, depth: false });
-    if (!gl) return;
-
-    const vs = compilar(gl, gl.VERTEX_SHADER, VERTICE);
-    const fs = compilar(gl, gl.FRAGMENT_SHADER, FRAGMENTO);
-    if (!vs || !fs) return;
-
-    const programa = gl.createProgram();
-    gl.attachShader(programa, vs);
-    gl.attachShader(programa, fs);
-    gl.linkProgram(programa);
-    if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
-      console.error('Programa:', gl.getProgramInfoLog(programa));
-      return;
-    }
-    gl.useProgram(programa);
-
-    // Dos triángulos que cubren la pantalla
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW,
+    // El lienzo no se prepara hasta que está a punto de verse, y se para
+    // cuando sale de pantalla. El del pie compilaba su shader al cargar la
+    // página y pintaba sesenta veces por segundo sin que nadie lo viera.
+    let destruir = null;
+    let reanudar = null;
+    let visible = false;
+    let intentado = false;
+    let espera = 0;
+    let anuladoTodo = false;
+    const vigia = new IntersectionObserver(
+      ([entrada]) => {
+        visible = entrada.isIntersecting;
+        if (!visible) return;
+        if (!intentado) {
+          intentado = true;
+          // Compilar el shader cuesta un cuarto de segundo en un móvil. El
+          // vigía avisa antes de pintar el cuadro; el setTimeout lo deja para
+          // después, así la portada aparece sin esperar a su fondo.
+          espera = setTimeout(() => {
+            if (!anuladoTodo) destruir = iniciar();
+          }, 0);
+        } else reanudar?.();
+      },
+      { rootMargin: '200px' },
     );
-    const attr = gl.getAttribLocation(programa, 'posicion');
-    gl.enableVertexAttribArray(attr);
-    gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
-
-    const uResolucion = gl.getUniformLocation(programa, 'resolucion');
-    const uTiempo = gl.getUniformLocation(programa, 'tiempo');
-    const uTinta = gl.getUniformLocation(programa, 'tinta');
-    const uEscala = gl.getUniformLocation(programa, 'escala');
-    const uContraste = gl.getUniformLocation(programa, 'contraste');
-    const uImagen = gl.getUniformLocation(programa, 'imagen');
-    const uHayImagen = gl.getUniformLocation(programa, 'hayImagen');
-
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1f(uEscala, escala);
-    gl.uniform1f(uContraste, contraste);
-    gl.uniform1i(uHayImagen, 0);
-
-    // La imagen, si la hay, entra como textura en cuanto termina de cargar
-    let textura = null;
-    let anulado = false;
-    if (imagen) {
-      const foto = new Image();
-      foto.crossOrigin = 'anonymous';
-      foto.onload = () => {
-        if (anulado) return;
-        textura = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, textura);
-        // Sin mipmaps y con borde fijado: la imagen no tiene por qué medir
-        // una potencia de dos, y así WebGL 1 la acepta igual.
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, foto);
-        gl.useProgram(programa);
-        gl.uniform1i(uImagen, 0);
-        gl.uniform1i(uHayImagen, 1);
-      };
-      foto.src = imagen;
-    }
-
-    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cuadro = 0;
-
-    const aplicarTinta = () => {
-      const c = TINTA[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
-      gl.useProgram(programa);
-      gl.uniform3fv(uTinta, c);
-    };
-
-    const medir = () => {
-      const caja = lienzo.getBoundingClientRect();
-      // Se limita a 1x: la trama ya es gruesa y el doble de píxeles no se nota
-      const w = Math.max(1, Math.round(caja.width));
-      const h = Math.max(1, Math.round(caja.height));
-      if (lienzo.width !== w || lienzo.height !== h) {
-        lienzo.width = w;
-        lienzo.height = h;
-      }
-      gl.viewport(0, 0, w, h);
-      gl.useProgram(programa);
-      gl.uniform2f(uResolucion, w, h);
-    };
-
-    const pintar = (ms) => {
-      gl.useProgram(programa);
-      gl.uniform1f(uTiempo, ms * 0.00006);
-      if (textura) {
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, textura);
-      }
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-    };
-
-    const bucle = (t) => {
-      pintar(t);
-      cuadro = requestAnimationFrame(bucle);
-    };
-
-    aplicarTinta();
-    medir();
-    if (quieto) pintar(0);
-    else cuadro = requestAnimationFrame(bucle);
-
-    const observador = new ResizeObserver(() => {
-      medir();
-      if (quieto) pintar(0);
-    });
-    observador.observe(lienzo);
-
-    const vigilante = new MutationObserver(() => {
-      aplicarTinta();
-      if (quieto) pintar(0);
-    });
-    vigilante.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
+    vigia.observe(lienzo);
 
     return () => {
-      anulado = true;
-      cancelAnimationFrame(cuadro);
-      observador.disconnect();
-      vigilante.disconnect();
-      if (textura) gl.deleteTexture(textura);
-      gl.deleteProgram(programa);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      gl.deleteBuffer(buffer);
+      anuladoTodo = true;
+      clearTimeout(espera);
+      vigia.disconnect();
+      destruir?.();
     };
+
+    function iniciar() {
+      const gl = lienzo.getContext('webgl', { alpha: true, antialias: false, depth: false });
+      if (!gl) return null;
+
+      const vs = compilar(gl, gl.VERTEX_SHADER, VERTICE);
+      const fs = compilar(gl, gl.FRAGMENT_SHADER, FRAGMENTO);
+      if (!vs || !fs) return null;
+
+      const programa = gl.createProgram();
+      gl.attachShader(programa, vs);
+      gl.attachShader(programa, fs);
+      gl.linkProgram(programa);
+      if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
+        console.error('Programa:', gl.getProgramInfoLog(programa));
+        return null;
+      }
+      gl.useProgram(programa);
+
+      // Dos triángulos que cubren la pantalla
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
+      const attr = gl.getAttribLocation(programa, 'posicion');
+      gl.enableVertexAttribArray(attr);
+      gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
+
+      const uResolucion = gl.getUniformLocation(programa, 'resolucion');
+      const uTiempo = gl.getUniformLocation(programa, 'tiempo');
+      const uTinta = gl.getUniformLocation(programa, 'tinta');
+      const uEscala = gl.getUniformLocation(programa, 'escala');
+      const uContraste = gl.getUniformLocation(programa, 'contraste');
+      const uImagen = gl.getUniformLocation(programa, 'imagen');
+      const uHayImagen = gl.getUniformLocation(programa, 'hayImagen');
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(uEscala, escala);
+      gl.uniform1f(uContraste, contraste);
+      gl.uniform1i(uHayImagen, 0);
+
+      // La imagen, si la hay, entra como textura en cuanto termina de cargar
+      let textura = null;
+      let anulado = false;
+      if (imagen) {
+        const foto = new Image();
+        foto.crossOrigin = 'anonymous';
+        foto.onload = () => {
+          if (anulado) return;
+          textura = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, textura);
+          // Sin mipmaps y con borde fijado: la imagen no tiene por qué medir
+          // una potencia de dos, y así WebGL 1 la acepta igual.
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, foto);
+          gl.useProgram(programa);
+          gl.uniform1i(uImagen, 0);
+          gl.uniform1i(uHayImagen, 1);
+        };
+        foto.src = imagen;
+      }
+
+      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cuadro = 0;
+
+      const aplicarTinta = () => {
+        const c = TINTA[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
+        gl.useProgram(programa);
+        gl.uniform3fv(uTinta, c);
+      };
+
+      const medir = () => {
+        const caja = lienzo.getBoundingClientRect();
+        // Se limita a 1x: la trama ya es gruesa y el doble de píxeles no se nota
+        const w = Math.max(1, Math.round(caja.width));
+        const h = Math.max(1, Math.round(caja.height));
+        if (lienzo.width !== w || lienzo.height !== h) {
+          lienzo.width = w;
+          lienzo.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        gl.useProgram(programa);
+        gl.uniform2f(uResolucion, w, h);
+      };
+
+      const pintar = (ms) => {
+        gl.useProgram(programa);
+        gl.uniform1f(uTiempo, ms * 0.00006);
+        if (textura) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, textura);
+        }
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+
+      // Fuera de pantalla el bucle no pide el siguiente cuadro; al volver,
+      // `reanudar` lo arranca otra vez.
+      const bucle = (t) => {
+        pintar(t);
+        cuadro = visible ? requestAnimationFrame(bucle) : 0;
+      };
+
+      reanudar = () => {
+        if (!quieto && !cuadro) cuadro = requestAnimationFrame(bucle);
+      };
+
+      aplicarTinta();
+      medir();
+      if (quieto) pintar(0);
+      else cuadro = requestAnimationFrame(bucle);
+
+      const observador = new ResizeObserver(() => {
+        medir();
+        if (quieto) pintar(0);
+      });
+      observador.observe(lienzo);
+
+      const vigilante = new MutationObserver(() => {
+        aplicarTinta();
+        if (quieto) pintar(0);
+      });
+      vigilante.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+
+      return () => {
+        anulado = true;
+        cancelAnimationFrame(cuadro);
+        observador.disconnect();
+        vigilante.disconnect();
+        if (textura) gl.deleteTexture(textura);
+        gl.deleteProgram(programa);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        gl.deleteBuffer(buffer);
+      };
+    }
   }, [escala, imagen, contraste]);
 
   return (
